@@ -1,0 +1,20 @@
+{
+  "name": "Rabi Candy - رابي كاندي",
+  "short_name": "Rabi Candy",
+  "description": "لعبة حلويات مصرية: طابق 3 حلويات أو أكتر وعدّي المراحل",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#fff3ea",
+  "theme_color": "#b3264f",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
