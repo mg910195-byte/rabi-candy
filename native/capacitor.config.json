@@ -1,0 +1,8 @@
+{
+  "appId": "com.sadaqajariya.rabicandy",
+  "appName": "Rabi Candy",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#fff3ea"
+  }
+}
