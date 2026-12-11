@@ -77,7 +77,32 @@ h2{font:400 28px/1.1 Lalezar,Cairo,sans-serif;margin:24px 0 12px}
 .stars .off{color:var(--soft)}
 #ov .row{display:grid;gap:10px;margin-top:16px}
 .ghost{padding:12px;border-radius:16px;background:var(--soft);font-weight:700;min-height:48px}
-@media(prefers-reduced-motion:reduce){.pc,.pc svg{transition:none}.pc[data-sp=b]::before,.pc.hint svg{animation:none}}
+/* new: chapters, goals, syrup, nuts */
+.chap{margin:22px 0 10px;display:flex;align-items:center;gap:8px;font:400 24px/1.1 Lalezar,Cairo}
+.chap span{font:600 13px Cairo;opacity:.65}
+.lv.boss{background:#5b2a86;box-shadow:0 4px 0 #3a1658}
+.lv.boss::after{content:'🔥';font-size:12px;position:absolute;top:2px;inset-inline-end:4px}
+.lv{position:relative}
+.lv.cur{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.goals{display:flex;justify-content:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.gch{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:14px;padding:2px 10px 2px 6px;box-shadow:0 3px 0 var(--soft);font:400 24px/1 Lalezar,Cairo}
+.gch svg,.gch .gi{width:32px;height:32px;flex:none}
+.gch.ok{background:#e4f5d8;color:#2f6a1d}
+.gi{display:inline-grid;place-items:center;border-radius:8px;font-size:20px}
+.gi.jel{background:#ff8fb1;box-shadow:inset 0 0 0 3px #e0557f}
+.jl{position:absolute;left:0;top:0;width:var(--s);height:var(--s);padding:2px;pointer-events:none;transition:opacity .3s}
+.jl::before{content:'';display:block;width:100%;height:100%;border-radius:10px;background:#ff8fb170;box-shadow:inset 0 0 0 2px #e0557f88}
+.jl[data-n="2"]::before{background:#e0557fa8;box-shadow:inset 0 0 0 3px #b3264f}
+.jl[data-n="0"]{opacity:0}
+.pc{z-index:1}
+.stats2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin:12px 0 8px}
+.bar{position:relative}
+.bar b{position:absolute;top:0;bottom:0;width:2px;background:#fff9}
+.intro .gl{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.intro .tip{background:var(--soft);border-radius:14px;padding:8px 12px;margin-top:8px;font-weight:700}
+.credit{direction:ltr;text-align:center;font-size:13px;opacity:.6;margin-top:6px}
+@media(prefers-reduced-motion:reduce){.pc,.pc svg{transition:none}.lv.cur{animation:none}.pc[data-sp=b]::before,.pc.hint svg{animation:none}}
 </style>
 </head>
 <body>
@@ -101,6 +126,9 @@ h2{font:400 28px/1.1 Lalezar,Cairo,sans-serif;margin:24px 0 12px}
  <symbol id="s4" viewBox="0 0 40 40"><ellipse cx="20" cy="35" rx="13" ry="3" fill="#0003"/><path d="M5 27C5 15 12 8 20 8s15 7 15 19Z" fill="url(#g4)" stroke="#b79d74" stroke-width="1.5"/><path d="M4 27h32" stroke="#b79d74" stroke-width="2" stroke-linecap="round"/><ellipse cx="20" cy="16" rx="3" ry="2.2" fill="#6fb33f" stroke="#3f7a22"/></symbol>
  <!-- ملبن -->
  <symbol id="s5" viewBox="0 0 40 40"><ellipse cx="20" cy="35" rx="13" ry="3" fill="#0002"/><path d="M8 13 20 7 32 13V27L20 33 8 27Z" fill="url(#g5)" stroke="#2f6a1d" stroke-width="1.5"/><path d="M8 13 20 19 32 13M20 19V33" stroke="#2f6a1d" fill="none" opacity=".5"/><g fill="#fff"><circle cx="14" cy="12" r="1"/><circle cx="21" cy="10" r=".9"/><circle cx="25" cy="13" r="1"/><circle cx="12" cy="22" r=".8"/><circle cx="27" cy="25" r=".8"/></g></symbol>
+<!-- بندق -->
+ <radialGradient id="g9" cx=".35" cy=".35"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#7a4218"/></radialGradient>
+ <symbol id="s9" viewBox="0 0 40 40"><ellipse cx="20" cy="36" rx="12" ry="3" fill="#0003"/><path d="M8 22c0-8 5-13 12-13s12 5 12 13-5 12-12 12S8 30 8 22Z" fill="url(#g9)" stroke="#5a2e0c" stroke-width="1.5"/><path d="M7 15c3-7 23-7 26 0-4 3-22 3-26 0Z" fill="#c9a36b" stroke="#6b4a1c" stroke-width="1.5"/><path d="M20 4v6" stroke="#6b4a1c" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="15" cy="22" rx="2.5" ry="4" fill="#fff4" /><path d="M14 30c3 2 9 2 12 0" stroke="#fff6" fill="none"/></symbol>
 </defs>
 </svg>
 
@@ -109,9 +137,9 @@ h2{font:400 28px/1.1 Lalezar,Cairo,sans-serif;margin:24px 0 12px}
  <div class="en">Rabi Candy</div>
  <div class="sweets" id="sweets"></div>
  <button class="big" id="play">العب</button>
- <h2>المراحل</h2>
- <div class="levels" id="levels"></div>
- <p class="note">20 مرحلة. اسحب حلوى على اللي جنبها، أو دوس على واحدة وبعدين على اللي جنبها.<br><a href="privacy.html" style="color:inherit">سياسة الخصوصية</a></p>
+ <div id="levels"></div>
+ <p class="note">اسحب حلوى على اللي جنبها، أو دوس على واحدة وبعدين على اللي جنبها.<br>٤ حلويات في صف = حلوى مقلّمة بتمسح صف كامل، ٥ أو شكل L = حلوى ملوّنة بتفرقع اللي حواليها.<br><a href="privacy.html" style="color:inherit">سياسة الخصوصية</a></p>
+ <div class="credit">Directed by Mostafa Gamal</div>
 </main>
 
 <main class="wrap" id="game">
@@ -120,11 +148,11 @@ h2{font:400 28px/1.1 Lalezar,Cairo,sans-serif;margin:24px 0 12px}
   <div class="lvt" id="lvt">مرحلة 1</div>
   <button class="ib" id="mute" aria-label="الصوت">🔊</button>
  </div>
- <div class="stats">
+ <div class="stats2">
   <div class="box"><div class="n" id="moves">0</div><div class="l">حركات</div></div>
-  <div class="box"><div class="n" id="score">0</div><div class="bar"><i id="barf"></i></div><div class="l" id="tgt">الهدف</div></div>
-  <div class="box goal" id="goal"></div>
+  <div class="box"><div class="n" id="score">0</div><div class="bar" id="bar"><i id="barf"></i></div><div class="l" id="stl">نقط</div></div>
  </div>
+ <div class="goals" id="goals"></div>
  <div class="tray"><div id="board"></div><div id="toast"></div></div>
 </main>
 
@@ -132,43 +160,120 @@ h2{font:400 28px/1.1 Lalezar,Cairo,sans-serif;margin:24px 0 12px}
 
 <script>
 {
-const N=8,T=6,NAMES=['بسبوسة','كنافة','قطايف','بلح الشام','غريبة','ملبن'];
+const N=8,NUT=9,NAMES=['بسبوسة','كنافة','قطايف','بلح الشام','غريبة','ملبن'];
+const SIM=location.hash==='#sim';
 const $=id=>document.getElementById(id);
 const boardEl=$('board');
-const LV=Array.from({length:20},(_,i)=>({n:i+1,moves:Math.max(16,26-Math.floor(i/3)),target:900+i*450,collect:i>=2?{t:i%T,c:12+Math.floor(i*1.3)}:null}));
+
+/* ===== المراحل: 60 مرحلة في 6 أماكن، والصعوبة بتزيد بالتدريج =====
+   - الأول 4 أنواع حلويات بس (سهلة)، بعدين 5، بعدين 6
+   - الحركات بتقل شوية شوية والمطلوب بيزيد
+   - كل حاجة جديدة (الشربات، البندق) بتيجي لوحدها الأول في مرحلة سهلة
+   - آخر مرحلة في كل مكان صعبة 🔥 واللي بعدها أسهل شوية عشان اللعيب ياخد نفسه */
+const CHAPTERS=[['الحارة','🏘️'],['السوق','🛍️'],['الكورنيش','🌊'],['خان الخليلي','🏮'],['الأهرامات','🔺'],['قصر الحلويات','🏰']];
+function jellyMask(shape,size){const m=Array.from({length:N},()=>Array(N).fill(0));
+ const set=(r,c,v=1)=>{if(r>=0&&r<N&&c>=0&&c<N)m[r][c]=v};
+ if(shape==='center'){const h=size,w=size+1;const r0=Math.floor((N-h)/2),c0=Math.floor((N-w)/2);for(let r=r0;r<r0+h;r++)for(let c=c0;c<c0+w;c++)set(r,c)}
+ else if(shape==='rows'){for(let i=0;i<size;i++)for(let c=1;c<N-1;c++)set(N-2-i*2,c)}
+ else if(shape==='ring'){for(let i=0;i<N;i++){set(0,i);set(N-1,i);set(i,0);set(i,N-1)}if(size>1)for(let i=2;i<N-2;i++){set(2,i);set(N-3,i);set(i,2);set(i,N-3)}}
+ else if(shape==='x'){for(let i=1;i<N-1;i++){set(i,i);set(i,N-1-i)}}
+ else if(shape==='full'){for(let r=0;r<N;r++)for(let c=0;c<N;c++)set(r,c)}
+ return m}
+function layer2(m,shape){/* طبقتين في النص */const r0=2,c0=2;for(let r=r0;r<N-2;r++)for(let c=c0;c<N-2;c++)if(m[r][c]&&(shape!=='center'||((r+c)%2===0)))m[r][c]=2;return m}
+const LV=[];
+(function(){
+ /* [نوع المرحلة, ...] لكل مرحلة من 1 لـ 60 */
+ const plan=['s','s','s','c','c','c','c','j','j','cJ',
+             'c','cc','cc','n','n','cn','j','cc','jn','ccJ',
+             's','j','n','cc','jj','cn','j','nn','ccc','jjn',
+             'c','jj','n','cc','jx','cn','jj','ccc','nn','jjc',
+             'cc','jx','nn','jjc','ccc','jn','jjr','ccn','jjx','jjnc',
+             'cc','jjf','nn','ccc','jjn','jjx','ccn','jjr','jjnc','jjfc'];
+ const tips={4:'جمّع الحلوى المطلوبة قبل ما الحركات تخلص',8:'جديد: الشربات 🍓 — طابق الحلويات اللي فوق الخانات الوردي عشان تنضفها كلها',14:'جديد: البندق 🌰 — نزّل البندق لحد آخر صف تحت عشان يتجمع',25:'جديد: شربات طبقتين — الخانات الغامقة محتاجة تتنضف مرتين',11:'دلوقتي في نوعين حلويات مطلوبين مع بعض'};
+ for(let i=1;i<=60;i++){
+  const pos=(i-1)%10,k=plan[i-1];
+  const T=i<=7?4:i<=20?5:6;
+  let moves=26-Math.floor(i/7);
+  if(pos===9)moves-=1; if(pos===0&&i>1)moves+=3;
+  moves=Math.max(15,moves);
+  const goals=[];const tA=(i*7)%6,tB=(i*7+3)%6,tC=(i*7+1)%6;
+  const types=[tA,tB,tC].map(t=>t%T);
+  const uniq=[...new Set(types)];
+  const cnt=Math.round((T===4?14:T===5?12:10)+i*.42);
+  const nc=(k.match(/c/g)||[]).length;
+  for(let j=0;j<nc;j++)goals.push({k:'c',t:uniq[j%uniq.length],n:Math.round(cnt*(nc>1?.8:1))});
+  if(k.includes('n'))goals.push({k:'n',n:k.includes('nn')?Math.min(5,2+Math.floor(i/15)):Math.min(4,1+Math.floor(i/14))});
+  let jel=null;
+  if(k.includes('j')){const shape=k.includes('x')?'x':k.includes('r')?'rows':k.includes('f')?'center':(i%3===0?'rows':'center');
+   const size=shape==='rows'?Math.min(3,1+Math.floor(i/20)):shape==='center'?(k.includes('f')?4:Math.min(4,2+Math.floor(i/20))):1;
+   jel=jellyMask(shape,size);if(k.includes('jj'))jel=layer2(jel,shape);goals.push({k:'j'})}
+  if(k==='s')goals.push({k:'s',n:[1200,1800,2400][i-1]});
+  LV.push({n:i,T,moves,goals,jel,boss:pos===9,tip:tips[i]||'',ch:Math.floor((i-1)/10)});
+ }
+ LV[20].goals=[{k:'s',n:4500}];
+})();
+/* الحركات والمطلوب والنجوم متظبطين بعد تجربة كل مرحلة مئات المرات بلعيب آلي،
+   عشان نسبة الفوز تقل بالتدريج: الأول سهلة جدًا، وبعدين أصعب شوية شوية.
+   [حركات, نسبة المطلوب, نقط نجمتين, نقط 3 نجوم] */
+const TUNE=[[26,1,2850,4600],[26,1,3600,4900],[26,1,4250,6750],[26,1,5350,8400],[26,1,4700,7250],[26,1,4250,7050],[25,1,4900,9250],[25,1,2700,4400],[25,1,4800,7950],[14,1.61,6000,8200],[28,1,3800,5050],[14,1,3550,4050],[14,1.21,3850,4850],[26,0.88,7300,9150],[29,0.88,6200,8950],[27,0.88,7400,10800],[15,1,2700,4100],[14,1.1,4150,4800],[25,1,6050,9500],[14,1.46,5100,6900],[26,1,5150,5650],[19,1,2550,3200],[30,0.53,3850,5650],[22,1,3500,4300],[19,1,3250,4700],[31,0.41,3700,5250],[23,1,4050,5400],[29,0.32,3900,6600],[22,1,4350,5400],[26,0.68,4600,5700],[25,1,4700,6200],[16,1,2250,3900],[26,0.46,3600,5700],[21,1,3500,4900],[20,1,3450,4600],[26,0.46,4500,5400],[17,1,2900,3400],[22,1,4750,5650],[25,0.36,3300,6000],[23,1,5450,7550],[24,1,4300,5300],[20,1,3600,4450],[25,0.36,2700,5350],[25,1,5600,7350],[23,1,5250,6500],[26,0.6,4300,5500],[20,1,3700,4400],[30,0.46,5050,5900],[21,1,4250,7150],[26,0.6,4700,5300],[25,1,5500,7100],[18,1,3750,5100],[30,0.46,5700,6550],[25,1,5200,7000],[26,0.6,4750,5650],[20,1,4100,5050],[25,0.6,3950,5200],[19,1,3700,5100],[30,0.6,4900,6750],[22,1,8000,10800]];
+LV.forEach((l,i)=>{const[m,sc,s2,s3]=TUNE[i];l.moves=m;l.goals.forEach(g=>{if(g.k==='c'||g.k==='n')g.n=Math.max(1,Math.round(g.n*sc))});l.s2=s2;l.s3=s3});
+const MAXL=LV.length;
+
 let prog={u:1,st:{}};
 try{const p=JSON.parse(localStorage.getItem('rabiCandy'));if(p&&p.u)prog=p}catch(e){}
-const save=()=>{try{localStorage.setItem('rabiCandy',JSON.stringify(prog))}catch(e){}};
-let S=44,board=[],busy=false,lvl=LV[0],st={},sel=null,start=null,hintT=0,mute=false,ac=null;
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const rnd=()=>Math.random()*T|0;
+const save=()=>{if(SIM)return;try{localStorage.setItem('rabiCandy',JSON.stringify(prog))}catch(e){}};
+let S=44,board=[],jel=[],jelEl=[],busy=false,lvl=LV[0],st={},sel=null,start=null,hintT=0,mute=false,ac=null;
+const sleep=ms=>SIM?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+const rnd=()=>Math.random()*lvl.T|0;
 const key=(r,c)=>r*N+c;
 const icon=t=>`<svg viewBox="0 0 40 40"><use href="#s${t}"/></svg>`;
 
 $('sweets').innerHTML=NAMES.map((n,t)=>`<div class="sweet">${icon(t)}<b>${n}</b></div>`).join('');
 function renderMap(){
- $('levels').innerHTML=LV.map(l=>{const s=prog.st[l.n]||0;return`<button class="lv" data-n="${l.n}" ${l.n>prog.u?'disabled':''}>${l.n}<small>${'★'.repeat(s)}</small></button>`}).join('');
+ let h='';
+ CHAPTERS.forEach(([name,e],ci)=>{
+  const ls=LV.filter(l=>l.ch===ci),got=ls.reduce((a,l)=>a+(prog.st[l.n]||0),0);
+  h+=`<div class="chap">${e} ${name} <span>★ ${got}/${ls.length*3}</span></div><div class="levels">`;
+  h+=ls.map(l=>{const s=prog.st[l.n]||0,lock=l.n>prog.u;return`<button class="lv${l.boss?' boss':''}${l.n===prog.u?' cur':''}" data-n="${l.n}" ${lock?'disabled':''} aria-label="مرحلة ${l.n}">${lock?'🔒':l.n}<small>${'★'.repeat(s)}</small></button>`}).join('');
+  h+='</div>'});
+ $('levels').innerHTML=h;
+ $('play').textContent=prog.u>MAXL?'العب':'العب مرحلة '+Math.min(prog.u,MAXL);
 }
 renderMap();
-$('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)startLevel(+b.dataset.n)});
-$('play').onclick=()=>startLevel(Math.min(prog.u,20));
-$('back').onclick=()=>{st.over=true;clearTimeout(hintT);$('game').style.display='none';$('home').style.display='block';renderMap()};
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)intro(+b.dataset.n)});
+$('play').onclick=()=>intro(Math.min(prog.u,MAXL));
+$('back').onclick=()=>{st.over=true;clearTimeout(hintT);$('ov').style.display='none';$('game').style.display='none';$('home').style.display='block';renderMap()};
 $('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇':'🔊'};
 
-function sound(k){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(420+k*110,ac.currentTime);o.frequency.exponentialRampToValueAtTime(820+k*140,ac.currentTime+.12);g.gain.setValueAtTime(.14,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.2);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.22)}catch(e){}}
+function sound(k){if(mute||SIM)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(420+k*110,ac.currentTime);o.frequency.exponentialRampToValueAtTime(820+k*140,ac.currentTime+.12);g.gain.setValueAtTime(.14,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.2);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.22)}catch(e){}}
 
-function size(){S=Math.floor(Math.min(56,(Math.min(innerWidth,560)-48)/N));document.documentElement.style.setProperty('--s',S+'px');for(let r=0;r<board.length;r++)for(let c=0;c<N;c++)board[r][c]&&pos(board[r][c],r,c)}
+function size(){S=Math.floor(Math.min(56,(Math.min(innerWidth,560)-48)/N));document.documentElement.style.setProperty('--s',S+'px');for(let r=0;r<board.length;r++)for(let c=0;c<N;c++){board[r][c]&&pos(board[r][c],r,c);jelEl[r]&&jelEl[r][c]&&(jelEl[r][c].style.transform=`translate(${c*S}px,${r*S}px)`)}}
 addEventListener('resize',size);
 
 function mk(t,sp){const el=document.createElement('div');el.className='pc';el.innerHTML=icon(t);if(sp)el.dataset.sp=sp;return{t,sp:sp||'',el}}
 function pos(p,r,c){p.el.style.transform=`translate(${c*S}px,${r*S}px)`}
 const at=(a)=>pos(board[a[0]][a[1]],a[0],a[1]);
 
-function fill(){
+/* الشربات */
+function buildJelly(){boardEl.querySelectorAll('.jl').forEach(e=>e.remove());jel=[];jelEl=[];
+ for(let r=0;r<N;r++){jel.push([]);jelEl.push([]);for(let c=0;c<N;c++){const v=lvl.jel?lvl.jel[r][c]:0;jel[r].push(v);if(v){const d=document.createElement('div');d.className='jl';d.dataset.n=v;d.style.transform=`translate(${c*S}px,${r*S}px)`;boardEl.appendChild(d);jelEl[r].push(d)}else jelEl[r].push(null)}}}
+const jellyLeft=()=>jel.reduce((a,row)=>a+row.reduce((b,v)=>b+v,0),0);
+function hitJelly(k){const r=k/N|0,c=k%N;if(jel[r]&&jel[r][c]>0){jel[r][c]--;jelEl[r][c].dataset.n=jel[r][c]}}
+
+/* البندق */
+const nutGoal=()=>{const g=lvl.goals.find(g=>g.k==='n');return g?g.n:0};
+const nutsOnBoard=()=>board.reduce((a,row)=>a+row.filter(p=>p&&p.t===NUT).length,0);
+
+function fill(keepNuts){
+ const nuts=keepNuts?[]:null;
+ if(keepNuts)for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(board[r][c]&&board[r][c].t===NUT)nuts.push([r,c]);
+ let tries=0;
  do{
   boardEl.querySelectorAll('.pc').forEach(e=>e.remove());board=[];
   for(let r=0;r<N;r++){board.push([]);for(let c=0;c<N;c++){let t;do{t=rnd()}while((c>1&&board[r][c-1].t===t&&board[r][c-2].t===t)||(r>1&&board[r-1][c].t===t&&board[r-2][c].t===t));board[r].push(mk(t))}}
- }while(!findMove());
+  if(nuts)nuts.forEach(([r,c])=>board[r][c]=mk(NUT));
+  else if(nutGoal()){const n=Math.min(2,nutGoal());const cols=[1,4,6,3];for(let i=0;i<n;i++)board[0][cols[i]]=mk(NUT)}
+ }while((!findMove()||runs().length)&&++tries<200);
  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const p=board[r][c];p.el.style.transform=`translate(${c*S}px,${(r-N)*S}px)`;boardEl.appendChild(p.el)}
  void boardEl.offsetWidth;
  for(let r=0;r<N;r++)for(let c=0;c<N;c++)pos(board[r][c],r,c);
@@ -176,20 +281,43 @@ function fill(){
 
 function runs(){
  const out=[];
- for(let r=0;r<N;r++){let c=0;while(c<N){const t=board[r][c].t;let e=c+1;while(e<N&&board[r][e].t===t)e++;if(e-c>=3)out.push({d:'h',cells:Array.from({length:e-c},(_,i)=>[r,c+i])});c=e}}
- for(let c=0;c<N;c++){let r=0;while(r<N){const t=board[r][c].t;let e=r+1;while(e<N&&board[e][c].t===t)e++;if(e-r>=3)out.push({d:'v',cells:Array.from({length:e-r},(_,i)=>[r+i,c])});r=e}}
+ for(let r=0;r<N;r++){let c=0;while(c<N){const t=board[r][c].t;if(t===NUT){c++;continue}let e=c+1;while(e<N&&board[r][e].t===t)e++;if(e-c>=3)out.push({d:'h',cells:Array.from({length:e-c},(_,i)=>[r,c+i])});c=e}}
+ for(let c=0;c<N;c++){let r=0;while(r<N){const t=board[r][c].t;if(t===NUT){r++;continue}let e=r+1;while(e<N&&board[e][c].t===t)e++;if(e-r>=3)out.push({d:'v',cells:Array.from({length:e-r},(_,i)=>[r+i,c])});r=e}}
  return out;
 }
 function swapB(a,b){const t=board[a[0]][a[1]];board[a[0]][a[1]]=board[b[0]][b[1]];board[b[0]][b[1]]=t}
+function allMoves(){const out=[];
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of[[0,1],[1,0]]){const a=[r,c],b=[r+dr,c+dc];if(b[0]>=N||b[1]>=N)continue;swapB(a,b);const rs=runs();swapB(a,b);if(rs.length)out.push([a,b,rs])}
+ return out}
 function findMove(){
  for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of[[0,1],[1,0]]){const a=[r,c],b=[r+dr,c+dc];if(b[0]>=N||b[1]>=N)continue;swapB(a,b);const ok=runs().length>0;swapB(a,b);if(ok)return[a,b]}
  return null;
 }
 
-function toast(t){$('toast').innerHTML=`<span>${t}</span>`}
-function blast(r,c,sp){const d=document.createElement('div');d.className='fx '+(sp==='b'?'':sp);
+function toast(t){if(SIM)return;$('toast').innerHTML=`<span>${t}</span>`}
+function blast(r,c,sp){if(SIM)return;const d=document.createElement('div');d.className='fx '+(sp==='b'?'':sp);
  if(sp==='h')d.style.top=r*S+'px';else if(sp==='v')d.style.left=c*S+'px';else{d.style.left=(c-1.5)*S+'px';d.style.top=(r-1.5)*S+'px';d.style.width=d.style.height=4*S+'px'}
  boardEl.appendChild(d);setTimeout(()=>d.remove(),400)}
+
+async function gravity(){
+ const goal=nutGoal();let onB=nutsOnBoard(),spawned=false;
+ for(let c=0;c<N;c++){
+  let w=N-1;
+  for(let r=N-1;r>=0;r--)if(board[r][c]){const p=board[r][c];board[r][c]=null;board[w][c]=p;w--}
+  const k=w+1;
+  for(let r=w;r>=0;r--){let t=rnd();
+   if(r===0&&goal&&!spawned&&st.nuts+onB<goal&&onB<2&&(onB===0||Math.random()<.2)){t=NUT;onB++;spawned=true}
+   const p=mk(t);board[r][c]=p;p.el.style.transform=`translate(${c*S}px,${(r-k)*S}px)`;boardEl.appendChild(p.el)}
+ }
+ void boardEl.offsetWidth;
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)pos(board[r][c],r,c);
+ await sleep(300);
+}
+async function takeNuts(){
+ let any=false;
+ for(let c=0;c<N;c++){const p=board[N-1][c];if(p&&p.t===NUT){any=true;st.nuts++;p.el.classList.add('pop');board[N-1][c]=null;setTimeout(()=>p.el.remove(),SIM?0:260)}}
+ if(any){sound(5);toast('🌰 +1');hud();await sleep(260);await gravity()}
+ return any}
 
 const CHEERS=['حلو!','تحفة!','يا سلام!','عظمة!','مفيش كده!'];
 async function resolve(sw){
@@ -215,27 +343,23 @@ async function resolve(sw){
    else for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<N&&cc>=0&&cc<N)add.push(key(rr,cc))}
    for(const x of add)if(!clear.has(x)){clear.add(x);q.push(x)}
   }
+  for(const k of [...clear])if(board[k/N|0][k%N].t===NUT)clear.delete(k);
+  for(const k of clear)hitJelly(k);
   for(const k of make.keys())clear.delete(k);
-  for(const k of clear){const p=board[k/N|0][k%N];if(lvl.collect&&p.t===lvl.collect.t)st.got++;p.el.classList.add('pop')}
+  for(const k of clear){const p=board[k/N|0][k%N];st.got[p.t]=(st.got[p.t]||0)+1;p.el.classList.add('pop')}
   for(const[k,sp]of make){const p=board[k/N|0][k%N];p.sp=sp;p.el.dataset.sp=sp}
   st.score+=clear.size*20*combo+make.size*80;
   sound(combo);if(combo>1)toast(CHEERS[Math.min(combo-2,CHEERS.length-1)]);
   hud();await sleep(240);
   for(const k of clear){const r=k/N|0,c=k%N;board[r][c].el.remove();board[r][c]=null}
-  for(let c=0;c<N;c++){
-   let w=N-1;
-   for(let r=N-1;r>=0;r--)if(board[r][c]){const p=board[r][c];board[r][c]=null;board[w][c]=p;w--}
-   const k=w+1;
-   for(let r=w;r>=0;r--){const p=mk(rnd());board[r][c]=p;p.el.style.transform=`translate(${c*S}px,${(r-k)*S}px)`;boardEl.appendChild(p.el)}
-  }
-  void boardEl.offsetWidth;
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++)pos(board[r][c],r,c);
-  await sleep(300);sw=[];
+  await gravity();
+  while(await takeNuts());
+  sw=[];
  }
 }
 
 function clearSel(){if(sel){board[sel[0]][sel[1]]?.el.classList.remove('sel');sel=null}}
-function armHint(){clearTimeout(hintT);boardEl.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));if(st.over)return;
+function armHint(){clearTimeout(hintT);boardEl.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));if(st.over||SIM)return;
  hintT=setTimeout(()=>{if(busy||st.over)return;const m=findMove();if(m)m.forEach(a=>board[a[0]][a[1]].el.classList.add('hint'))},5000)}
 
 async function trySwap(a,b){
@@ -247,7 +371,7 @@ async function trySwap(a,b){
  st.moves--;hud();
  await resolve([a,b]);
  if(st.over){busy=false;return}
- if(!findMove()){toast('بنرتّب الصينية');await sleep(500);fill();await sleep(320)}
+ if(!findMove()){toast('بنرتّب الصينية');await sleep(500);fill(true);await sleep(320)}
  busy=false;check();armHint();
 }
 
@@ -260,40 +384,81 @@ boardEl.addEventListener('pointerup',()=>{if(!start)return;const{a,moved}=start;
  clearSel();sel=a;board[a[0]][a[1]].el.classList.add('sel')});
 boardEl.addEventListener('pointercancel',()=>{start=null});
 
+function goalLeft(g){if(g.k==='c')return Math.max(0,g.n-(st.got[g.t]||0));if(g.k==='n')return Math.max(0,g.n-st.nuts);if(g.k==='j')return jellyLeft();if(g.k==='s')return Math.max(0,g.n-st.score);return 0}
+function goalIcon(g){return g.k==='c'?icon(g.t):g.k==='n'?icon(NUT):g.k==='j'?'<span class="gi jel"></span>':'<span class="gi">⭐</span>'}
+const goalName=g=>g.k==='c'?NAMES[g.t]:g.k==='n'?'بندق ينزل لتحت':g.k==='j'?'نضّف الشربات':'نقطة';
 function hud(){
+ if(SIM)return;
  $('moves').textContent=st.moves;$('score').textContent=st.score;
- $('barf').style.width=Math.min(100,st.score/lvl.target*100)+'%';
- $('tgt').textContent='الهدف '+lvl.target;
- const g=$('goal');
- if(lvl.collect){const left=Math.max(0,lvl.collect.c-st.got);g.style.display='flex';g.innerHTML=`${icon(lvl.collect.t)}<div><div class="n">${left?left:'✓'}</div><div class="l">${NAMES[lvl.collect.t]}</div></div>`}
- else g.style.display='none';
+ const top=lvl.s3;$('barf').style.width=Math.min(100,st.score/top*100)+'%';
+ const filled=[st.score>0,st.score>=lvl.s2,st.score>=lvl.s3].filter(Boolean).length;
+ $('stl').textContent='نقط '+'★'.repeat(filled)+'☆'.repeat(3-filled);
+ $('goals').innerHTML=lvl.goals.filter(g=>g.k!=='s'||g.n).map(g=>{const l=goalLeft(g);return`<div class="gch ${l?'':'ok'}">${goalIcon(g)}<span>${l?l:'✓'}</span></div>`}).join('');
 }
 
 function check(){
- const done=st.score>=lvl.target&&(!lvl.collect||st.got>=lvl.collect.c);
+ const done=lvl.goals.every(g=>goalLeft(g)===0);
  if(done)return end(true);
  if(st.moves<=0)return end(false);
 }
+function starsFor(sc){return sc>=lvl.s3?3:sc>=lvl.s2?2:1}
 function end(win){
- st.over=true;clearTimeout(hintT);
+ st.over=true;st.win=win;clearTimeout(hintT);
  let stars=0;
- if(win){st.score+=st.moves*50;hud();stars=st.score>=lvl.target*2?3:st.score>=lvl.target*1.5?2:1;
-  prog.st[lvl.n]=Math.max(prog.st[lvl.n]||0,stars);prog.u=Math.max(prog.u,Math.min(20,lvl.n+1));save()}
- const last=lvl.n===20;
+ if(win){st.score+=st.moves*60;hud();stars=starsFor(st.score);
+  prog.st[lvl.n]=Math.max(prog.st[lvl.n]||0,stars);prog.u=Math.max(prog.u,lvl.n+1);save()}
+ st.stars=stars;if(SIM)return;
+ const last=lvl.n===MAXL;
+ const miss=lvl.goals.filter(g=>goalLeft(g)>0).map(g=>`${goalLeft(g)} ${goalName(g)}`).join(' و ');
  $('ovc').innerHTML=win
-  ?`<h3>${last?'خلّصت كل المراحل!':'برافو عليك!'}</h3><div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</div><div>النقط: <b>${st.score}</b></div><div class="row">${last?'':'<button class="big" id="nx">المرحلة الجاية</button>'}<button class="ghost" id="rt">العب تاني</button><button class="ghost" id="mp">المراحل</button></div>`
-  :`<h3>الحركات خلصت</h3><div style="margin:10px 0">${st.score<lvl.target?'ناقصك '+(lvl.target-st.score)+' نقطة':'ناقصك '+(lvl.collect.c-st.got)+' '+NAMES[lvl.collect.t]}</div><div class="row"><button class="big" id="rt">حاول تاني</button><button class="ghost" id="mp">المراحل</button></div>`;
+  ?`<h3>${last?'خلّصت كل المراحل! 🏆':lvl.boss?'كسبت المرحلة الصعبة! 🔥':'برافو عليك!'}</h3><div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</div><div>النقط: <b>${st.score}</b></div><div class="row">${last?'':'<button class="big" id="nx">المرحلة الجاية</button>'}<button class="ghost" id="rt">العب تاني</button><button class="ghost" id="mp">المراحل</button></div>`
+  :`<h3>الحركات خلصت</h3><div style="margin:10px 0">ناقصك ${miss}</div><div class="row">${st.extra?'':'<button class="big" id="ex">+5 حركات وكمّل</button>'}<button class="${st.extra?'big':'ghost'}" id="rt">حاول تاني</button><button class="ghost" id="mp">المراحل</button></div>`;
  setTimeout(()=>{$('ov').style.display='flex';sound(4)},win?500:300);
 }
 $('ovc').addEventListener('click',e=>{const id=e.target.id;if(!id)return;$('ov').style.display='none';
- if(id==='nx')startLevel(lvl.n+1);else if(id==='rt')startLevel(lvl.n);else if(id==='mp')$('back').onclick()});
+ if(id==='go')startLevel(lvl.n);
+ else if(id==='nx')intro(lvl.n+1);else if(id==='rt')startLevel(lvl.n);else if(id==='mp')$('back').onclick();
+ else if(id==='ex'){st.moves+=5;st.extra=true;st.over=false;hud();armHint()}});
 
-function startLevel(n){
- lvl=LV[n-1];st={moves:lvl.moves,score:0,got:0,over:false};busy=false;sel=null;
- $('home').style.display='none';$('game').style.display='block';$('ov').style.display='none';
- $('lvt').textContent='مرحلة '+n;size();fill();hud();armHint();
+/* شاشة قبل المرحلة: المطلوب إيه */
+function intro(n){
+ lvl=LV[n-1];
+ if(SIM)return startLevel(n);
+ $('home').style.display='none';$('game').style.display='block';
+ $('lvt').textContent='مرحلة '+n;st={over:true};$('goals').innerHTML='';$('moves').textContent=lvl.moves;$('score').textContent=0;$('barf').style.width='0';
+ boardEl.querySelectorAll('.pc,.jl').forEach(e=>e.remove());
+ const gl=lvl.goals.filter(g=>g.k!=='s'||g.n).map(g=>`<div class="gch">${goalIcon(g)}<span>${g.k==='j'?'':g.n}</span></div>`).join('');
+ const ch=CHAPTERS[lvl.ch];
+ $('ovc').innerHTML=`<div class="intro"><div style="opacity:.7">${ch[1]} ${ch[0]}</div><h3>مرحلة ${n}${lvl.boss?' 🔥':''}</h3>${lvl.boss?'<div style="font-weight:800;color:#5b2a86">مرحلة صعبة! ركّز</div>':''}<div class="gl">${gl}</div><div>في <b>${lvl.moves}</b> حركة</div>${lvl.tip?`<div class="tip">${lvl.tip}</div>`:''}<div class="row"><button class="big" id="go">يلا!</button></div></div>`;
+ $('ov').style.display='flex';
 }
-try{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+function startLevel(n){
+ lvl=LV[n-1];st={moves:lvl.moves,score:0,got:{},nuts:0,over:false,extra:false};busy=false;sel=null;
+ if(!SIM){$('home').style.display='none';$('game').style.display='block';$('ov').style.display='none';$('lvt').textContent='مرحلة '+n}
+ size();buildJelly();fill(false);hud();armHint();
+}
+
+/* ===== للاختبار بس: لعيب آلي بيقيس صعوبة المراحل ===== */
+if(SIM)window.__LV=LV.map(l=>({moves:l.moves,T:l.T,goals:l.goals.map(g=>g.k+(g.t!==undefined?g.t:"")+":"+(g.n||"")).join(","),s2:l.s2,s3:l.s3}));
+if(SIM)window.__set=(n,m,sc)=>{const l=LV[n-1];l.moves=m;if(!l.base)l.base=l.goals.map(g=>g.n);l.goals.forEach((g,i)=>{if(g.k==='c'||g.k==='n')g.n=Math.max(1,Math.round(l.base[i]*sc))});l.s2=l.s3=1e9};
+if(SIM)window.__sim=async function(n,smart){
+ startLevel(n);
+ while(!st.over){
+  const ms=allMoves();if(!ms.length)break;
+  let best=null,bs=-1;
+  for(const[a,b,rs]of ms){let v=0;
+   for(const run of rs){v+=run.cells.length+(run.cells.length>=4?4:0);
+    for(const[r,c]of run.cells){const t=board[r][c]?.t;v+=jel[r][c]*3;for(let rr=0;rr<r;rr++)if(board[rr][c].t===NUT)v+=3;lvl.goals.forEach(g=>{if(g.k==='c'&&goalLeft(g)>0){const sw=(r===a[0]&&c===a[1])?board[b[0]][b[1]]:(r===b[0]&&c===b[1])?board[a[0]][a[1]]:board[r][c];if(sw.t===g.t)v+=2}})}
+    }
+   for(const p of[a,b]){const q=board[p[0]][p[1]];if(q.t===NUT)v+=4;if(q.sp)v+=3}
+   v+=Math.max(a[0],b[0])*.3;
+   v+=Math.random()*(smart?1:6);
+   if(v>bs){bs=v;best=[a,b]}}
+  await trySwap(best[0],best[1]);
+ }
+ return{n,win:!!st.win,left:st.moves,score:st.score,stars:st.stars||0};
+};
+try{if(!SIM&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
 </body>
