@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#b3264f">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Lalezar;src:url(fonts/lalezar.woff) format("woff");font-display:swap}
+@font-face{font-family:Cairo;src:url(fonts/cairo.woff) format("woff");font-weight:500 800;font-display:swap}
 /* VOICE: playful Egyptian sweets shop, warm and festive
    IDEA: a copper sweets tray (صينية) on a raspberry-and-cream shop counter
    PICTURE: the game board itself, a copper tray full of hand-drawn Egyptian sweets
@@ -223,6 +223,7 @@ let prog={u:1,st:{}};
 try{const p=JSON.parse(localStorage.getItem('rabiCandy'));if(p&&p.u)prog=p}catch(e){}
 const save=()=>{if(SIM)return;try{localStorage.setItem('rabiCandy',JSON.stringify(prog))}catch(e){}};
 let S=44,board=[],jel=[],jelEl=[],busy=false,lvl=LV[0],st={},sel=null,start=null,hintT=0,mute=false,ac=null;
+try{mute=localStorage.getItem('rabiMute')==='1'}catch(e){}
 const sleep=ms=>SIM?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 const rnd=()=>Math.random()*lvl.T|0;
 const key=(r,c)=>r*N+c;
@@ -242,8 +243,12 @@ function renderMap(){
 renderMap();
 $('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)intro(+b.dataset.n)});
 $('play').onclick=()=>intro(Math.min(prog.u,MAXL));
-$('back').onclick=()=>{st.over=true;clearTimeout(hintT);$('ov').style.display='none';$('game').style.display='none';$('home').style.display='block';renderMap()};
-$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇':'🔊'};
+/* زرار الرجوع في أندرويد: من جوه المرحلة يرجّعك للمراحل بدل ما يقفل اللعبة */
+addEventListener('popstate',()=>{if($('game').style.display==='block')goMap()});
+$('back').onclick=()=>{if(history.state&&history.state.g)history.back();else goMap()};
+function goMap(){st.over=true;clearTimeout(hintT);$('ov').style.display='none';$('game').style.display='none';$('home').style.display='block';renderMap()}
+$('mute').textContent=mute?'🔇':'🔊';
+$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇':'🔊';try{localStorage.setItem('rabiMute',mute?'1':'0')}catch(e){}};
 
 function sound(k){if(mute||SIM)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(420+k*110,ac.currentTime);o.frequency.exponentialRampToValueAtTime(820+k*140,ac.currentTime+.12);g.gain.setValueAtTime(.14,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.2);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.22)}catch(e){}}
 
@@ -424,6 +429,7 @@ $('ovc').addEventListener('click',e=>{const id=e.target.id;if(!id)return;$('ov')
 function intro(n){
  lvl=LV[n-1];
  if(SIM)return startLevel(n);
+ if(!(history.state&&history.state.g))history.pushState({g:1},'');
  $('home').style.display='none';$('game').style.display='block';
  $('lvt').textContent='مرحلة '+n;st={over:true};$('goals').innerHTML='';$('moves').textContent=lvl.moves;$('score').textContent=0;$('barf').style.width='0';
  boardEl.querySelectorAll('.pc,.jl').forEach(e=>e.remove());
