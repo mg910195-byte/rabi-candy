@@ -103,6 +103,30 @@ h2{font:400 28px/1.1 Lalezar,Cairo,sans-serif;margin:24px 0 12px}
 .intro .tip{background:var(--soft);border-radius:14px;padding:8px 12px;margin-top:8px;font-weight:700}
 .credit{direction:ltr;text-align:center;font-size:13px;opacity:.6;margin-top:6px}
 @media(prefers-reduced-motion:reduce){.pc,.pc svg{transition:none}.lv.cur{animation:none}.pc[data-sp=b]::before,.pc.hint svg{animation:none}}
+
+.homebar{display:flex;justify-content:center;gap:10px;margin:14px 0 0;flex-wrap:wrap}
+.coin{background:var(--card);border-radius:999px;padding:6px 16px;font-weight:800;box-shadow:0 3px 0 var(--soft);min-height:44px;display:flex;align-items:center;gap:6px}
+.gbtn{position:relative;background:#ffc233;color:#3a1020;border-radius:999px;padding:6px 18px;font-weight:800;min-height:44px;box-shadow:0 3px 0 #c98f00}
+#gdot{position:absolute;top:0;inset-inline-end:0;width:13px;height:13px;border-radius:50%;background:#e0263f;border:2px solid #fff}
+#gdot[hidden]{display:none}
+.ov2{position:fixed;inset:0;background:#2a0f1acc;display:flex;align-items:center;justify-content:center;padding:20px;z-index:11}
+.ov2[hidden]{display:none}
+.ov2 .card{background:var(--card);border-radius:26px;padding:22px;width:min(100%,380px);text-align:center;box-shadow:0 8px 0 var(--rasp)}
+.ov2 h3{font:400 34px/1.1 Lalezar,Cairo;margin:0;color:var(--rasp)}
+.big[disabled]{opacity:.5;cursor:default}
+.earn{font:400 26px/1.2 Lalezar,Cairo;color:#c98f00;margin-top:4px}
+
+.agebox select{display:block;width:100%;margin:12px 0;padding:10px;border-radius:14px;border:2px solid currentColor;background:transparent;color:inherit;font:700 20px/1.3 inherit;min-height:48px}
+.agebox select option{color:#222}
+.gtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.gt{border-radius:14px;padding:6px 2px;background:rgba(127,127,127,.15);display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.gt small{font-size:12px;opacity:.75}.gt b{font-size:22px}.gt span{font-weight:800;font-size:15px}
+.gt.got{opacity:.5}.gt.now{outline:3px solid #ffb000;background:rgba(255,190,0,.25);animation:gpulse 1.2s ease-in-out infinite}
+.gt.big7{grid-column:span 2}
+.grow{display:grid;gap:8px}
+#gmsg{font-weight:700;margin:6px 0}
+@keyframes gpulse{50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.gt.now{animation:none}}
 </style>
 </head>
 <body>
@@ -135,6 +159,7 @@ h2{font:400 28px/1.1 Lalezar,Cairo,sans-serif;margin:24px 0 12px}
 <main class="wrap" id="home">
  <h1>رابي كاندي</h1>
  <div class="en">Rabi Candy</div>
+ <div class="homebar"><span class="coin">🪙 <b id="coins">٠</b></span><button class="gbtn" id="giftB">🎁 هدية اليوم<i id="gdot" hidden></i></button></div>
  <div class="sweets" id="sweets"></div>
  <button class="big" id="play">العب</button>
  <div id="levels"></div>
@@ -157,6 +182,8 @@ h2{font:400 28px/1.1 Lalezar,Cairo,sans-serif;margin:24px 0 12px}
 </main>
 
 <div id="ov"><div class="card" id="ovc"></div></div>
+<div class="ov2" id="age" hidden><div class="card agebox"><h3>أهلًا بيك! 👋</h3><p>اتولدت سنة كام؟</p><select id="ageY" aria-label="سنة الميلاد"></select><button class="big" id="ageOk" disabled>تمام</button></div></div>
+<div class="ov2" id="gift" hidden><div class="card giftbox"><h3>🎁 هدية اليوم</h3><div class="gtiles" id="gtiles"></div><div id="gmsg"></div><div class="grow" id="gbtns"><button class="big" id="gx2">🎬 إعلان قصير = الهدية ×٢</button><button class="ghost" id="gx1">خد الهدية</button></div><button class="ghost" id="gclose" hidden>رجوع</button></div></div>
 
 <script>
 {
@@ -168,12 +195,14 @@ const ADS={rewarded:'ca-app-pub-3940256099942544/5224354917',interstitial:'ca-ap
 const Ads=(()=>{const P=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Ads)||null;
  let lastI=Date.now();
  const loadR=()=>{if(P)P.loadRewarded({id:ADS.rewarded}).catch(()=>{})},loadI=()=>{if(P)P.loadInterstitial({id:ADS.interstitial}).catch(()=>{})};
- if(P)P.init().then(()=>{loadR();loadI()}).catch(()=>{});
- return{native:!!P,
+ /* الإعلانات بتبدأ بعد سؤال السن: تحت 13 إعلانات أطفال، 13 وأكبر إعلانات عادية */
+ let on=false;
+ const start=child=>{if(!P||on)return;on=true;P.init({child:!!child}).then(()=>{loadR();loadI()}).catch(()=>{})};
+ return{native:!!P,start,
   /* إعلان بمكافأة: اللعيب هو اللي بيختاره. لو مفيش إعلان متاح بياخد المكافأة برضه */
-  async reward(){if(!P)return true;try{const r=await P.showRewarded();loadR();return r.shown?!!r.rewarded:true}catch(e){return true}},
+  async reward(){if(!P||!on)return true;try{const r=await P.showRewarded();loadR();return r.shown?!!r.rewarded:true}catch(e){return true}},
   /* إعلان بين المراحل: مش أكتر من مرة كل كام دقيقة */
-  async inter(gap){if(!P||Date.now()-lastI<gap)return;try{const r=await P.showInterstitial();if(r.shown)lastI=Date.now();loadI()}catch(e){}}}})();
+  async inter(gap){if(!P||!on||Date.now()-lastI<gap)return;try{const r=await P.showInterstitial();if(r.shown)lastI=Date.now();loadI()}catch(e){}}}})();
 
 const $=id=>document.getElementById(id);
 const boardEl=$('board');
@@ -243,6 +272,39 @@ const key=(r,c)=>r*N+c;
 const icon=t=>`<svg viewBox="0 0 40 40"><use href="#s${t}"/></svg>`;
 
 $('sweets').innerHTML=NAMES.map((n,t)=>`<div class="sweet">${icon(t)}<b>${n}</b></div>`).join('');
+
+const KEY_AGE='rabiAge',KEY_GIFT='rabiGift',GIFTS=[50,75,100,125,150,200,400],GIFT_ICON='🪙';
+
+/* ===== سؤال السن (محايد): بنحفظ بس "أقل من 13" أو "13 وأكبر" على الجهاز، مش سنة الميلاد ===== */
+const AgeGate={get(){try{return localStorage.getItem(KEY_AGE)}catch(e){return null}},
+ set(v){try{localStorage.setItem(KEY_AGE,v)}catch(e){}},
+ years(){const y=new Date().getFullYear();let h='<option value="" selected disabled>اختار السنة</option>';for(let i=y;i>=y-100;i--)h+=`<option value="${i}">${i}</option>`;return h},
+ /* لو الفرق 13 أو أقل ممكن يكون لسه تحت 13، فبنعتبره طفل عشان نكون في الأمان */
+ group(year){return new Date().getFullYear()-year<=13?'kid':'teen'}};
+/* ===== الهدية اليومية: 7 أيام، ولو فوّت يوم بتكمل من مكانك ===== */
+const Gift={day(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},
+ load(){try{return JSON.parse(localStorage.getItem(KEY_GIFT))||{n:0,last:''}}catch(e){return{n:0,last:''}}},
+ ready(){return this.load().last!==this.day()},
+ idx(){return this.load().n%7},
+ claim(){const g=this.load();const i=g.n%7;g.n++;g.last=this.day();try{localStorage.setItem(KEY_GIFT,JSON.stringify(g))}catch(e){}return GIFTS[i]}};
+const arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function giftTiles(){const i=Gift.idx(),ready=Gift.ready(),done=ready?i:(i===0?7:i);
+ return GIFTS.map((v,k)=>{const cls=k<done?'got':(ready&&k===i?'now':'');return`<div class="gt ${cls}${k===6?' big7':''}"><small>يوم ${arN(k+1)}</small><b>${k<done?'✔':GIFT_ICON}</b><span>${arN(v)}</span></div>`}).join('')}
+
+function updCoins(){$('coins').textContent=arN(prog.coins||0);$('gdot').hidden=!Gift.ready()}
+const GIFT_ADD=v=>{prog.coins=(prog.coins||0)+v;save();updCoins()},GIFT_AFTER=updCoins;
+
+let gBusy=false;
+function openGift(){$('gtiles').innerHTML=giftTiles();const r=Gift.ready();$('gbtns').hidden=!r;$('gclose').hidden=r;
+ $('gmsg').textContent=r?'هديتك النهارده: '+arN(GIFTS[Gift.idx()])+' '+GIFT_ICON:'رجّع بكرة لهدية جديدة 🎁';$('gift').hidden=false}
+async function takeGift(x2){if(gBusy||!Gift.ready())return;gBusy=true;let m=1;
+ try{if(x2){if(!await Ads.reward())return;m=2}const v=Gift.claim()*m;GIFT_ADD(v);
+ $('gtiles').innerHTML=giftTiles();$('gbtns').hidden=true;$('gclose').hidden=false;$('gmsg').textContent='+'+arN(v)+' '+GIFT_ICON+' 🎉'}finally{gBusy=false}}
+$('gx2').onclick=()=>takeGift(true);$('gx1').onclick=()=>takeGift(false);
+$('gclose').onclick=()=>{$('gift').hidden=true;GIFT_AFTER()};$('giftB').onclick=openGift;
+$('ageY').onchange=()=>{$('ageOk').disabled=!$('ageY').value};
+$('ageOk').onclick=()=>{if(!$('ageY').value)return;const g=AgeGate.group(+$('ageY').value);AgeGate.set(g);$('age').hidden=true;Ads.start(g==='kid');if(Gift.ready())openGift()};
+function gateStart(){const a=AgeGate.get();if(a){Ads.start(a==='kid');if(Gift.ready())openGift()}else{$('ageY').innerHTML=AgeGate.years();$('age').hidden=false}}
 function renderMap(){
  let h='';
  CHAPTERS.forEach(([name,e],ci)=>{
@@ -250,7 +312,7 @@ function renderMap(){
   h+=`<div class="chap">${e} ${name} <span>★ ${got}/${ls.length*3}</span></div><div class="levels">`;
   h+=ls.map(l=>{const s=prog.st[l.n]||0,lock=l.n>prog.u;return`<button class="lv${l.boss?' boss':''}${l.n===prog.u?' cur':''}" data-n="${l.n}" ${lock?'disabled':''} aria-label="مرحلة ${l.n}">${lock?'🔒':l.n}<small>${'★'.repeat(s)}</small></button>`}).join('');
   h+='</div>'});
- $('levels').innerHTML=h;
+ $('levels').innerHTML=h;updCoins();
  $('play').textContent=prog.u>MAXL?'العب':'العب مرحلة '+Math.min(prog.u,MAXL);
 }
 renderMap();
@@ -424,20 +486,21 @@ function end(win){
  st.over=true;st.win=win;clearTimeout(hintT);
  let stars=0;
  if(win){st.score+=st.moves*60;hud();stars=starsFor(st.score);
-  prog.st[lvl.n]=Math.max(prog.st[lvl.n]||0,stars);prog.u=Math.max(prog.u,lvl.n+1);save()}
+  prog.st[lvl.n]=Math.max(prog.st[lvl.n]||0,stars);prog.u=Math.max(prog.u,lvl.n+1);st.earn=stars*10;prog.coins=(prog.coins||0)+st.earn;save()}
  st.stars=stars;if(SIM)return;
  const last=lvl.n===MAXL;
  const miss=lvl.goals.filter(g=>goalLeft(g)>0).map(g=>`${goalLeft(g)} ${goalName(g)}`).join(' و ');
  $('ovc').innerHTML=win
-  ?`<h3>${last?'خلّصت كل المراحل! 🏆':lvl.boss?'كسبت المرحلة الصعبة! 🔥':'برافو عليك!'}</h3><div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</div><div>النقط: <b>${st.score}</b></div><div class="row">${last?'':'<button class="big" id="nx">المرحلة الجاية</button>'}<button class="ghost" id="rt">العب تاني</button><button class="ghost" id="mp">المراحل</button></div>`
-  :`<h3>الحركات خلصت</h3><div style="margin:10px 0">ناقصك ${miss}</div><div class="row">${st.extra?'':'<button class="big" id="ex">🎬 إعلان قصير = +5 حركات</button>'}<button class="${st.extra?'big':'ghost'}" id="rt">حاول تاني</button><button class="ghost" id="mp">المراحل</button></div>`;
+  ?`<h3>${last?'خلّصت كل المراحل! 🏆':lvl.boss?'كسبت المرحلة الصعبة! 🔥':'برافو عليك!'}</h3><div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</div><div>النقط: <b>${st.score}</b></div><div class="earn">+${arN(st.earn||0)} 🪙</div><div class="row">${last?'':'<button class="big" id="nx">المرحلة الجاية</button>'}<button class="ghost" id="rt">العب تاني</button><button class="ghost" id="mp">المراحل</button></div>`
+  :`<h3>الحركات خلصت</h3><div style="margin:10px 0">ناقصك ${miss}</div><div class="row">${st.extra?'':'<button class="big" id="ex">🎬 إعلان قصير = +5 حركات</button>'}${st.extra||(prog.coins||0)<100?'':'<button class="ghost" id="exc">🪙 ١٠٠ = +5 حركات</button>'}<button class="${st.extra?'big':'ghost'}" id="rt">حاول تاني</button><button class="ghost" id="mp">المراحل</button></div>`;
  setTimeout(()=>{$('ov').style.display='flex';sound(4)},win?500:300);
 }
 let wins=0;
 $('ovc').addEventListener('click',async e=>{const id=e.target.id;if(!id)return;$('ov').style.display='none';
  if(id==='go')startLevel(lvl.n);
  else if(id==='nx'){if(lvl.n>=5&&++wins%3===0)await Ads.inter(150000);intro(lvl.n+1)}else if(id==='rt')startLevel(lvl.n);else if(id==='mp')$('back').onclick();
- else if(id==='ex'){if(await Ads.reward()){st.moves+=5;st.extra=true;st.over=false;hud();armHint()}else $('ov').style.display='flex'}});
+ else if(id==='ex'){if(await Ads.reward()){st.moves+=5;st.extra=true;st.over=false;hud();armHint()}else $('ov').style.display='flex'}
+ else if(id==='exc'){if((prog.coins||0)>=100){prog.coins-=100;save();st.moves+=5;st.extra=true;st.over=false;hud();armHint()}}});
 
 /* شاشة قبل المرحلة: المطلوب إيه */
 function intro(n){
@@ -478,6 +541,7 @@ if(SIM)window.__sim=async function(n,smart){
  }
  return{n,win:!!st.win,left:st.moves,score:st.score,stars:st.stars||0};
 };
+if(!SIM)gateStart();
 try{if(!SIM&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
