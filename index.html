@@ -127,6 +127,14 @@ h2{font:400 28px/1.1 Lalezar,Cairo,sans-serif;margin:24px 0 12px}
 #gmsg{font-weight:700;margin:6px 0}
 @keyframes gpulse{50%{transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.gt.now{animation:none}}
+
+.boost{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px 0 0;flex-wrap:wrap}
+.bst{position:relative;width:62px;height:62px;border-radius:18px;background:var(--card);font-size:28px;line-height:1;box-shadow:0 4px 0 var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bst small{font:700 12px/1.2 Cairo;margin-top:2px;white-space:nowrap}
+.bst.on{outline:3px solid #ffc233;background:#fff4cc;color:#3a1020}
+.bst[disabled]{opacity:.4;cursor:default}
+.bc{font-weight:800;background:var(--card);border-radius:999px;padding:6px 12px;box-shadow:0 3px 0 var(--soft)}
+.bhint{text-align:center;font-weight:800;margin-top:8px;color:var(--rasp)}
 </style>
 </head>
 <body>
@@ -163,7 +171,7 @@ h2{font:400 28px/1.1 Lalezar,Cairo,sans-serif;margin:24px 0 12px}
  <div class="sweets" id="sweets"></div>
  <button class="big" id="play">العب</button>
  <div id="levels"></div>
- <p class="note">اسحب حلوى على اللي جنبها، أو دوس على واحدة وبعدين على اللي جنبها.<br>٤ حلويات في صف = حلوى مقلّمة بتمسح صف كامل، ٥ أو شكل L = حلوى ملوّنة بتفرقع اللي حواليها.<br><a href="privacy.html" style="color:inherit">سياسة الخصوصية</a></p>
+ <p class="note">اسحب حلوى على اللي جنبها، أو دوس على واحدة وبعدين على اللي جنبها.<br>٤ حلويات في صف = حلوى مقلّمة بتمسح صف كامل، ٥ أو شكل L = حلوى ملوّنة بتفرقع اللي حواليها.<br>🔨 مطرقة بتكسر حلوى، 🔀 بيخلط الصينية، 💣 بتعمل حلوى ملوّنة.<br><a href="privacy.html" style="color:inherit">سياسة الخصوصية</a></p>
  <div class="credit">Directed by Mostafa Gamal</div>
 </main>
 
@@ -179,6 +187,8 @@ h2{font:400 28px/1.1 Lalezar,Cairo,sans-serif;margin:24px 0 12px}
  </div>
  <div class="goals" id="goals"></div>
  <div class="tray"><div id="board"></div><div id="toast"></div></div>
+ <div class="boost"><span class="bc">🪙 <b id="bcoins">٠</b></span><button class="bst" id="bH" aria-label="مطرقة">🔨<small id="bHp"></small></button><button class="bst" id="bS" aria-label="خلط الصينية">🔀<small id="bSp"></small></button><button class="bst" id="bB" aria-label="قنبلة">💣<small id="bBp"></small></button></div>
+ <div class="bhint" id="bhint" hidden></div>
 </main>
 
 <div id="ov"><div class="card" id="ovc"></div></div>
@@ -212,7 +222,7 @@ const boardEl=$('board');
    - الحركات بتقل شوية شوية والمطلوب بيزيد
    - كل حاجة جديدة (الشربات، البندق) بتيجي لوحدها الأول في مرحلة سهلة
    - آخر مرحلة في كل مكان صعبة 🔥 واللي بعدها أسهل شوية عشان اللعيب ياخد نفسه */
-const CHAPTERS=[['الحارة','🏘️'],['السوق','🛍️'],['الكورنيش','🌊'],['خان الخليلي','🏮'],['الأهرامات','🔺'],['قصر الحلويات','🏰']];
+const CHAPTERS=[['الحارة','🏘️'],['السوق','🛍️'],['الكورنيش','🌊'],['خان الخليلي','🏮'],['الأهرامات','🔺'],['قصر الحلويات','🏰'],['إسكندرية','⛱️'],['الأقصر','🏛️'],['أسوان','⛵'],['واحة سيوة','🌴']];
 function jellyMask(shape,size){const m=Array.from({length:N},()=>Array(N).fill(0));
  const set=(r,c,v=1)=>{if(r>=0&&r<N&&c>=0&&c<N)m[r][c]=v};
  if(shape==='center'){const h=size,w=size+1;const r0=Math.floor((N-h)/2),c0=Math.floor((N-w)/2);for(let r=r0;r<r0+h;r++)for(let c=c0;c<c0+w;c++)set(r,c)}
@@ -224,15 +234,19 @@ function jellyMask(shape,size){const m=Array.from({length:N},()=>Array(N).fill(0
 function layer2(m,shape){/* طبقتين في النص */const r0=2,c0=2;for(let r=r0;r<N-2;r++)for(let c=c0;c<N-2;c++)if(m[r][c]&&(shape!=='center'||((r+c)%2===0)))m[r][c]=2;return m}
 const LV=[];
 (function(){
- /* [نوع المرحلة, ...] لكل مرحلة من 1 لـ 60 */
+ /* [نوع المرحلة, ...] لكل مرحلة من 1 لـ 100 */
  const plan=['s','s','s','c','c','c','c','j','j','cJ',
              'c','cc','cc','n','n','cn','j','cc','jn','ccJ',
              's','j','n','cc','jj','cn','j','nn','ccc','jjn',
              'c','jj','n','cc','jx','cn','jj','ccc','nn','jjc',
              'cc','jx','nn','jjc','ccc','jn','jjr','ccn','jjx','jjnc',
-             'cc','jjf','nn','ccc','jjn','jjx','ccn','jjr','jjnc','jjfc'];
+             'cc','jjf','nn','ccc','jjn','jjx','ccn','jjr','jjnc','jjfc',
+             'c','jj','cn','ccc','jjx','nn','jjc','ccn','jjr','jjnc',
+             'cc','jjf','ccc','jn','jjx','cn','jjr','ccc','jjn','jjfc',
+             'cn','jjx','ccc','nn','jjf','jjc','ccn','jjr','jjn','jjnc',
+             'cc','jjf','ccn','jjx','nn','jjc','ccc','jjr','jjfn','jjfc'];
  const tips={4:'جمّع الحلوى المطلوبة قبل ما الحركات تخلص',8:'جديد: الشربات 🍓 — طابق الحلويات اللي فوق الخانات الوردي عشان تنضفها كلها',14:'جديد: البندق 🌰 — نزّل البندق لحد آخر صف تحت عشان يتجمع',25:'جديد: شربات طبقتين — الخانات الغامقة محتاجة تتنضف مرتين',11:'دلوقتي في نوعين حلويات مطلوبين مع بعض'};
- for(let i=1;i<=60;i++){
+ for(let i=1;i<=100;i++){
   const pos=(i-1)%10,k=plan[i-1];
   const T=i<=7?4:i<=20?5:6;
   let moves=26-Math.floor(i/7);
@@ -244,7 +258,7 @@ const LV=[];
   const cnt=Math.round((T===4?14:T===5?12:10)+i*.42);
   const nc=(k.match(/c/g)||[]).length;
   for(let j=0;j<nc;j++)goals.push({k:'c',t:uniq[j%uniq.length],n:Math.round(cnt*(nc>1?.8:1))});
-  if(k.includes('n'))goals.push({k:'n',n:k.includes('nn')?Math.min(5,2+Math.floor(i/15)):Math.min(4,1+Math.floor(i/14))});
+  if(k.includes('n'))goals.push({k:'n',n:i>60?(k.includes('nn')?3:2):k.includes('nn')?Math.min(5,2+Math.floor(i/15)):Math.min(4,1+Math.floor(i/14))});
   let jel=null;
   if(k.includes('j')){const shape=k.includes('x')?'x':k.includes('r')?'rows':k.includes('f')?'center':(i%3===0?'rows':'center');
    const size=shape==='rows'?Math.min(3,1+Math.floor(i/20)):shape==='center'?(k.includes('f')?4:Math.min(4,2+Math.floor(i/20))):1;
@@ -257,7 +271,7 @@ const LV=[];
 /* الحركات والمطلوب والنجوم متظبطين بعد تجربة كل مرحلة مئات المرات بلعيب آلي،
    عشان نسبة الفوز تقل بالتدريج: الأول سهلة جدًا، وبعدين أصعب شوية شوية.
    [حركات, نسبة المطلوب, نقط نجمتين, نقط 3 نجوم] */
-const TUNE=[[26,1,2850,4600],[26,1,3600,4900],[26,1,4250,6750],[26,1,5350,8400],[26,1,4700,7250],[26,1,4250,7050],[25,1,4900,9250],[25,1,2700,4400],[25,1,4800,7950],[14,1.61,6000,8200],[28,1,3800,5050],[14,1,3550,4050],[14,1.21,3850,4850],[26,0.88,7300,9150],[29,0.88,6200,8950],[27,0.88,7400,10800],[15,1,2700,4100],[14,1.1,4150,4800],[25,1,6050,9500],[14,1.46,5100,6900],[26,1,5150,5650],[19,1,2550,3200],[30,0.53,3850,5650],[22,1,3500,4300],[19,1,3250,4700],[31,0.41,3700,5250],[23,1,4050,5400],[29,0.32,3900,6600],[22,1,4350,5400],[26,0.68,4600,5700],[25,1,4700,6200],[16,1,2250,3900],[26,0.46,3600,5700],[21,1,3500,4900],[20,1,3450,4600],[26,0.46,4500,5400],[17,1,2900,3400],[22,1,4750,5650],[25,0.36,3300,6000],[23,1,5450,7550],[24,1,4300,5300],[20,1,3600,4450],[25,0.36,2700,5350],[25,1,5600,7350],[23,1,5250,6500],[26,0.6,4300,5500],[20,1,3700,4400],[30,0.46,5050,5900],[21,1,4250,7150],[26,0.6,4700,5300],[25,1,5500,7100],[18,1,3750,5100],[30,0.46,5700,6550],[25,1,5200,7000],[26,0.6,4750,5650],[20,1,4100,5050],[25,0.6,3950,5200],[19,1,3700,5100],[30,0.6,4900,6750],[22,1,8000,10800]];
+const TUNE=[[26,1,2850,4600],[26,1,3600,4900],[26,1,4250,6750],[26,1,5350,8400],[26,1,4700,7250],[26,1,4250,7050],[25,1,4900,9250],[25,1,2700,4400],[25,1,4800,7950],[14,1.61,6000,8200],[28,1,3800,5050],[14,1,3550,4050],[14,1.21,3850,4850],[26,0.88,7300,9150],[29,0.88,6200,8950],[27,0.88,7400,10800],[15,1,2700,4100],[14,1.1,4150,4800],[25,1,6050,9500],[14,1.46,5100,6900],[26,1,5150,5650],[19,1,2550,3200],[30,0.53,3850,5650],[22,1,3500,4300],[19,1,3250,4700],[31,0.41,3700,5250],[23,1,4050,5400],[29,0.32,3900,6600],[22,1,4350,5400],[26,0.68,4600,5700],[25,1,4700,6200],[16,1,2250,3900],[26,0.46,3600,5700],[21,1,3500,4900],[20,1,3450,4600],[26,0.46,4500,5400],[17,1,2900,3400],[22,1,4750,5650],[25,0.36,3300,6000],[23,1,5450,7550],[24,1,4300,5300],[20,1,3600,4450],[25,0.36,2700,5350],[25,1,5600,7350],[23,1,5250,6500],[26,0.6,4300,5500],[20,1,3700,4400],[30,0.46,5050,5900],[21,1,4250,7150],[26,0.6,4700,5300],[25,1,5500,7100],[18,1,3750,5100],[30,0.46,5700,6550],[25,1,5200,7000],[26,0.6,4750,5650],[20,1,4100,5050],[25,0.6,3950,5200],[19,1,3700,5100],[30,0.6,4900,6750],[22,1,8000,10800],[28,0.75,5300,6900],[21,1,3850,5250],[36,0.13,4650,7900],[27,0.75,5450,6400],[27,1,4600,7100],[36,0.13,4300,7150],[30,0.75,5650,7600],[36,0.13,4400,7650],[27,1,4200,6050],[36,0.13,5550,7400],[33,1,6600,8400],[21,1,3600,5150],[29,0.75,5800,7200],[36,0.13,5550,7400],[26,1,4750,5950],[36,0.13,4350,7600],[23,1,3800,5600],[31,0.75,5850,7500],[36,0.13,5700,7600],[30,0.75,6400,8000],[36,0.13,4200,7050],[24,1,4400,6000],[33,0.75,6200,7600],[36,0.13,4400,7400],[21,1,3650,5000],[26,0.56,5200,7000],[36,0.13,4550,6850],[24,1,4150,6200],[36,0.13,5600,8050],[33,0.56,6000,8050],[31,0.75,6200,7800],[20,1,3550,5100],[33,0.42,4850,7200],[24,1,4450,6150],[33,0.42,4500,7300],[31,0.56,5900,7800],[27,0.56,5100,6450],[25,1,4000,5750],[33,0.42,5650,7450],[33,0.75,7900,9650]];
 LV.forEach((l,i)=>{const[m,sc,s2,s3]=TUNE[i];l.moves=m;l.goals.forEach(g=>{if(g.k==='c'||g.k==='n')g.n=Math.max(1,Math.round(g.n*sc))});l.s2=s2;l.s3=s3});
 const MAXL=LV.length;
 
@@ -291,7 +305,37 @@ const arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function giftTiles(){const i=Gift.idx(),ready=Gift.ready(),done=ready?i:(i===0?7:i);
  return GIFTS.map((v,k)=>{const cls=k<done?'got':(ready&&k===i?'now':'');return`<div class="gt ${cls}${k===6?' big7':''}"><small>يوم ${arN(k+1)}</small><b>${k<done?'✔':GIFT_ICON}</b><span>${arN(v)}</span></div>`}).join('')}
 
-function updCoins(){$('coins').textContent=arN(prog.coins||0);$('gdot').hidden=!Gift.ready()}
+function updCoins(){$('coins').textContent=arN(prog.coins||0);$('bcoins').textContent=arN(prog.coins||0);$('gdot').hidden=!Gift.ready()}
+/* ===== شارك نتيجتك: بيظهر بس للي 13 وأكبر ===== */
+const canShare=()=>{try{return localStorage.getItem(KEY_AGE)==='teen'}catch(e){return false}};
+async function shareIt(text,url){const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;
+ try{if(P){await P.share({text,url,dialogTitle:'شارك'});return 'ok'}
+  if(navigator.share){await navigator.share({text,url});return 'ok'}
+  await navigator.clipboard.writeText(text+' '+url);return 'copied'}catch(e){return 'no'}}
+
+/* ===== المساعدات: بالعملات، ولو العملات مش كفاية إعلان قصير مرة واحدة في المرحلة ===== */
+const BP={H:60,S:40,B:100},BTIP={H:'🔨 دوس على أي حلوى تكسرها',B:'💣 دوس على حلوى تبقى ملوّنة بتفرقع'};
+let bmode=null;
+function boostUI(){if(SIM)return;const c=prog.coins||0;
+ for(const k of['H','S','B']){const can=c>=BP[k];$('b'+k+'p').textContent=can?arN(BP[k])+'🪙':(st.adB?'—':'🎬');
+  $('b'+k).disabled=!!st.over||(!can&&!!st.adB);$('b'+k).classList.toggle('on',bmode===k)}
+ $('bhint').hidden=!bmode;if(bmode)$('bhint').textContent=BTIP[bmode]}
+async function payBoost(k){const c=prog.coins||0;if(c>=BP[k]){prog.coins=c-BP[k];save();updCoins();return true}
+ if(st.adB)return false;if(await Ads.reward()){st.adB=true;return true}return false}
+function pickBoost(k){if(busy||st.over)return;bmode=bmode===k?null:k;clearSel();boostUI()}
+async function useAt(a){const k=bmode;bmode=null;boostUI();if(busy||st.over)return;
+ const p=board[a[0]]&&board[a[0]][a[1]];if(!p||p.t===NUT){toast('مينفعش هنا');return}
+ if(!await payBoost(k)){boostUI();return}
+ busy=true;clearSel();clearTimeout(hintT);boardEl.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));
+ if(k==='H'){hitJelly(key(a[0],a[1]));st.got[p.t]=(st.got[p.t]||0)+1;st.score+=60;p.el.classList.add('pop');sound(2);hud();await sleep(240);
+  p.el.remove();board[a[0]][a[1]]=null;await gravity();while(await takeNuts());await resolve([])}
+ else{p.sp='b';p.el.dataset.sp='b';sound(3);toast('💣')}
+ if(!st.over&&!findMove()){toast('بنرتّب الصينية');await sleep(500);fill(true);await sleep(320)}
+ busy=false;hud();check();armHint()}
+async function shuffleB(){if(busy||st.over)return;bmode=null;if(!await payBoost('S')){boostUI();return}
+ busy=true;clearSel();clearTimeout(hintT);toast('🔀');await sleep(250);fill(true);await sleep(320);busy=false;hud();armHint()}
+$('bH').onclick=()=>pickBoost('H');$('bB').onclick=()=>pickBoost('B');$('bS').onclick=shuffleB;
+
 const GIFT_ADD=v=>{prog.coins=(prog.coins||0)+v;save();updCoins()},GIFT_AFTER=updCoins;
 
 let gBusy=false;
@@ -321,7 +365,7 @@ $('play').onclick=()=>intro(Math.min(prog.u,MAXL));
 /* زرار الرجوع في أندرويد: من جوه المرحلة يرجّعك للمراحل بدل ما يقفل اللعبة */
 addEventListener('popstate',()=>{if($('game').style.display==='block')goMap()});
 $('back').onclick=()=>{if(history.state&&history.state.g)history.back();else goMap()};
-function goMap(){st.over=true;clearTimeout(hintT);$('ov').style.display='none';$('game').style.display='none';$('home').style.display='block';renderMap()}
+function goMap(){st.over=true;bmode=null;clearTimeout(hintT);$('ov').style.display='none';$('game').style.display='none';$('home').style.display='block';renderMap()}
 $('mute').textContent=mute?'🔇':'🔊';
 $('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'🔇':'🔊';try{localStorage.setItem('rabiMute',mute?'1':'0')}catch(e){}};
 
@@ -456,7 +500,7 @@ async function trySwap(a,b){
 }
 
 function cellOf(e){const r=boardEl.getBoundingClientRect();return[Math.floor((e.clientY-r.top)/S),Math.floor((e.clientX-r.left)/S)]}
-boardEl.addEventListener('pointerdown',e=>{if(busy||st.over)return;const a=cellOf(e);if(a[0]<0||a[0]>=N||a[1]<0||a[1]>=N)return;start={a,x:e.clientX,y:e.clientY,moved:false};boardEl.setPointerCapture(e.pointerId)});
+boardEl.addEventListener('pointerdown',e=>{if(busy||st.over)return;const a=cellOf(e);if(a[0]<0||a[0]>=N||a[1]<0||a[1]>=N)return;if(bmode){useAt(a);return}start={a,x:e.clientX,y:e.clientY,moved:false};boardEl.setPointerCapture(e.pointerId)});
 boardEl.addEventListener('pointermove',e=>{if(!start||start.moved)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.max(Math.abs(dx),Math.abs(dy))<S*.35)return;start.moved=true;const a=start.a;const b=Math.abs(dx)>Math.abs(dy)?[a[0],a[1]+Math.sign(dx)]:[a[0]+Math.sign(dy),a[1]];trySwap(a,b)});
 boardEl.addEventListener('pointerup',()=>{if(!start)return;const{a,moved}=start;start=null;if(moved||busy)return;
  if(sel&&Math.abs(sel[0]-a[0])+Math.abs(sel[1]-a[1])===1){const s=sel;trySwap(s,a);return}
@@ -474,6 +518,7 @@ function hud(){
  const filled=[st.score>0,st.score>=lvl.s2,st.score>=lvl.s3].filter(Boolean).length;
  $('stl').textContent='نقط '+'★'.repeat(filled)+'☆'.repeat(3-filled);
  $('goals').innerHTML=lvl.goals.filter(g=>g.k!=='s'||g.n).map(g=>{const l=goalLeft(g);return`<div class="gch ${l?'':'ok'}">${goalIcon(g)}<span>${l?l:'✓'}</span></div>`}).join('');
+ boostUI();
 }
 
 function check(){
@@ -491,7 +536,7 @@ function end(win){
  const last=lvl.n===MAXL;
  const miss=lvl.goals.filter(g=>goalLeft(g)>0).map(g=>`${goalLeft(g)} ${goalName(g)}`).join(' و ');
  $('ovc').innerHTML=win
-  ?`<h3>${last?'خلّصت كل المراحل! 🏆':lvl.boss?'كسبت المرحلة الصعبة! 🔥':'برافو عليك!'}</h3><div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</div><div>النقط: <b>${st.score}</b></div><div class="earn">+${arN(st.earn||0)} 🪙</div><div class="row">${last?'':'<button class="big" id="nx">المرحلة الجاية</button>'}<button class="ghost" id="rt">العب تاني</button><button class="ghost" id="mp">المراحل</button></div>`
+  ?`<h3>${last?'خلّصت كل المراحل! 🏆':lvl.boss?'كسبت المرحلة الصعبة! 🔥':'برافو عليك!'}</h3><div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</div><div>النقط: <b>${st.score}</b></div><div class="earn">+${arN(st.earn||0)} 🪙</div><div class="row">${canShare()?'<button class="ghost" id="sh">📤 شارك</button>':''}${last?'':'<button class="big" id="nx">المرحلة الجاية</button>'}<button class="ghost" id="rt">العب تاني</button><button class="ghost" id="mp">المراحل</button></div>`
   :`<h3>الحركات خلصت</h3><div style="margin:10px 0">ناقصك ${miss}</div><div class="row">${st.extra?'':'<button class="big" id="ex">🎬 إعلان قصير = +5 حركات</button>'}${st.extra||(prog.coins||0)<100?'':'<button class="ghost" id="exc">🪙 ١٠٠ = +5 حركات</button>'}<button class="${st.extra?'big':'ghost'}" id="rt">حاول تاني</button><button class="ghost" id="mp">المراحل</button></div>`;
  setTimeout(()=>{$('ov').style.display='flex';sound(4)},win?500:300);
 }
@@ -500,6 +545,7 @@ $('ovc').addEventListener('click',async e=>{const id=e.target.id;if(!id)return;$
  if(id==='go')startLevel(lvl.n);
  else if(id==='nx'){if(lvl.n>=5&&++wins%3===0)await Ads.inter(150000);intro(lvl.n+1)}else if(id==='rt')startLevel(lvl.n);else if(id==='mp')$('back').onclick();
  else if(id==='ex'){if(await Ads.reward()){st.moves+=5;st.extra=true;st.over=false;hud();armHint()}else $('ov').style.display='flex'}
+ else if(id==='sh'){$('ov').style.display='flex';const r=await shareIt(`كسبت مرحلة ${lvl.n} في رابي كاندي ${'⭐'.repeat(st.stars||1)} 🍬 تقدر تعدّيها؟`,'https://mg910195-byte.github.io/rabi-candy/');if(r==='copied')e.target.textContent='✓ اتنسخ'}
  else if(id==='exc'){if((prog.coins||0)>=100){prog.coins-=100;save();st.moves+=5;st.extra=true;st.over=false;hud();armHint()}}});
 
 /* شاشة قبل المرحلة: المطلوب إيه */
